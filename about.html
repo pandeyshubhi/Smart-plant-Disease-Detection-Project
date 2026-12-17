@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}About the project{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container narrow"><span class="eyebrow">ABOUT THE PROJECT</span><h1>Deep learning, designed for practical plant observation.</h1><p>This academic project combines a responsive web application with a MobileNetV2 image classifier and per-user prediction history.</p></div></section>
+<section class="section-pad"><div class="container narrow">
+  <div class="content-panel mb-4"><h2>What it classifies</h2><p>The deep learning model is designed for flexible plant disease classification across multiple crops (including Tomato, Potato, Corn, Apple, Rice, Grape, Pepper, and more). It leverages transfer learning with an ImageNet-pretrained MobileNetV2 backbone, trained on the labeled leaf folders placed in <code>dataset/</code>.</p></div>
+  <div class="content-panel mb-4"><h2>How to train it on any crop dataset</h2><ol class="guide-list"><li>Place real labeled JPG, JPEG, or PNG images in class folders under <code>dataset/</code> (e.g. <code>dataset/Tomato/Tomato_Early_Blight/</code>, <code>dataset/Corn/Corn_Common_Rust/</code>, or direct class folders).</li><li>Include at least 2 images per class so the script can create training and validation splits; 50+ varied images per class is recommended for high accuracy.</li><li>Run <code>python train.py</code> to train or retrain the MobileNetV2 transfer learning model.</li><li>After training, the model weights and class labels are saved in <code>model/</code> and immediately recognized by the web application.</li></ol></div>
+  <div class="content-panel"><h2>Responsible use</h2><p class="mb-0">This classifier is a student demonstration and can be wrong, especially on unfamiliar backgrounds, poor lighting, mixed symptoms, or unsupported plant species. Its confidence score is not a calibrated probability. Confirm important crop-health decisions with a qualified local agricultural expert.</p></div>
+</div></section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<section class="reference-auth"><div class="auth-card reference-auth-card">
+  <h1>Create Account</h1><p class="auth-subtitle">Register to save diagnoses and treatment history</p>
+  <form method="post" class="form-stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="name">Full name</label><input id="name" name="name" class="form-control" maxlength="100" autocomplete="name" required value="{{ request.form.get('name', '') }}">
+    <label for="email">Email address</label><input id="email" name="email" type="email" class="form-control" maxlength="254" autocomplete="email" required value="{{ request.form.get('email', '') }}">
+    <label for="username">Username</label><input id="username" name="username" class="form-control" minlength="3" maxlength="30" pattern="[A-Za-z0-9_.-]+" autocomplete="username" required value="{{ request.form.get('username', '') }}">
+    <label for="password">Password</label><input id="password" name="password" type="password" class="form-control" minlength="8" autocomplete="new-password" required>
+    <button class="btn btn-leaf w-100 mt-2" type="submit">Create account</button>
+  </form>
+  <p class="auth-switch">Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+</div></section>
+{% endblock %}

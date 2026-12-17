@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Registered users{% endblock %}
+{% block content %}
+<section class="dashboard-section"><div class="container">
+  <div class="reference-page-heading"><span class="admin-heading-badge">ADMINISTRATION</span><h1>Registered Users</h1><p>Manage all standard accounts in the application.</p></div>
+  <div class="text-end mb-3"><a class="btn btn-soft" href="{{ url_for('admin_dashboard') }}">← Back to Dashboard</a></div>
+  <div class="panel-card">
+    {% if users %}<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Registered</th></tr></thead><tbody>{% for user in users %}<tr><td>{{ user.name }}</td><td>@{{ user.username }}</td><td>{{ user.email }}</td><td>{{ user.created_at }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-inline">No standard accounts have registered yet.</div>{% endif %}
+  </div>
+</div></section>
+{% endblock %}

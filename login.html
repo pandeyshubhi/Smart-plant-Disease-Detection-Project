@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Administrator login' if admin_login else 'Log in' }}{% endblock %}
+{% block content %}
+<section class="reference-auth"><div class="auth-card reference-auth-card">
+  <h1>{{ 'Administrator Login' if admin_login else 'Welcome Back' }}</h1>
+  <p class="auth-subtitle">{{ 'Sign in to the administrative control center.' if admin_login else 'Log in to diagnose crops and access your dashboard' }}</p>
+  <form method="post" class="form-stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="username">{{ 'Username' if admin_login else 'Email Address or Username' }}</label><input id="username" name="username" class="form-control" autocomplete="username" required placeholder="{{ 'Enter administrator username' if admin_login else 'e.g. jain@gmail.com or 123456789' }}" value="{{ request.form.get('username', '') }}">
+    <label for="password">Password</label><input id="password" name="password" type="password" class="form-control" autocomplete="current-password" placeholder="Enter your password" required>
+    <button class="btn btn-leaf w-100 mt-2" type="submit">Sign In</button>
+  </form>
+  {% if not admin_login %}<p class="auth-switch">Don't have an account? <a href="{{ url_for('register') }}">Create one now</a></p>{% endif %}
+  {% if admin_login %}<p class="auth-switch"><a href="{{ url_for('login') }}">Return to user login</a></p>{% endif %}
+</div></section>
+{% endblock %}

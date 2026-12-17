@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Upload a leaf{% endblock %}
+{% block content %}
+<section class="dashboard-section reference-page"><div class="container narrow">
+  <div class="reference-page-heading text-center"><span class="reference-badge small-badge">MobileNetV2 Inference</span><h1>Detect Plant Disease</h1><p>Upload a leaf photograph (Tomato, Potato, Corn, Apple, Rice, etc.) to receive instant diagnosis.</p></div>
+  <div class="upload-panel">
+    <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label class="upload-drop" for="image">
+        <span class="upload-icon">▣</span><strong>Drag &amp; Drop leaf image here</strong>
+        <span>or click to browse your computer</span>
+        <small>Supported formats: JPG, JPEG, PNG · Max size: 5 MB</small>
+        <input id="image" name="image" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required>
+      </label>
+      <div class="image-preview-wrap" id="previewWrap" hidden><img id="imagePreview" alt="Selected leaf preview"><button class="btn btn-sm btn-outline-secondary" id="clearImage" type="button">Choose another</button></div>
+      <button class="btn btn-leaf btn-lg w-100 mt-4" type="submit" id="analyzeButton">
+        <span id="analyzeButtonText">Analyze leaf image</span>
+      </button>
+    </form>
+    <p class="small text-muted mt-3 mb-0">The result is an AI-assisted estimate and is not a substitute for expert diagnosis.</p>
+  </div>
+  <div class="content-panel mt-4"><h2 class="mb-3" style="font-size:1rem;">💡 Tips for Best Detection Accuracy</h2><ul class="mb-0"><li>Capture the photo in good natural daylight without excessive shadow.</li><li>Keep the leaf centered and fill most of the image frame.</li><li>Use a clear, in-focus photograph of the suspected plant leaf.</li></ul></div>
+</div></section>
+{% endblock %}

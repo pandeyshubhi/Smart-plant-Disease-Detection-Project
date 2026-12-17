@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Prediction records{% endblock %}
+{% block content %}
+<section class="dashboard-section"><div class="container">
+  <div class="reference-page-heading"><span class="admin-heading-badge">ADMINISTRATION</span><h1>Prediction Logs</h1><p>Comprehensive log of all AI inferences and leaf diagnostic events.</p></div>
+  <div class="text-end mb-3"><a class="btn btn-soft" href="{{ url_for('admin_dashboard') }}">← Back to Dashboard</a></div>
+  <div class="panel-card">
+    {% if records %}<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Scan ID</th><th>Farmer / User</th><th>Leaf Photo</th><th>Classified Disease</th><th>Confidence</th><th>Timestamp</th><th>Details</th></tr></thead><tbody>{% for item in records %}<tr><td>#{{ item.id }}</td><td><strong>{{ item.username }}</strong></td><td><img class="history-thumb" src="{{ url_for('static', filename=item.image_path) }}" alt="{{ item.plant_name }} leaf"></td><td>{{ item.disease_name }}</td><td>{% if item.disease_name in ['Unsupported plant', 'Uncertain result'] %}—{% else %}<span class="confidence-pill">{{ "%.2f"|format(item.confidence * 100) }}%</span>{% endif %}</td><td>{{ item.created_at }}</td><td><a class="table-link" href="{{ url_for('prediction_result', prediction_id=item.id) }}">🔍 View Result</a></td></tr>{% endfor %}</tbody></table></div>
+      {% if pages > 1 %}<nav class="mt-3" aria-label="Prediction record pages"><ul class="pagination justify-content-center mb-0">{% if page > 1 %}<li class="page-item"><a class="page-link" href="{{ url_for('admin_predictions', page=page - 1) }}">Previous</a></li>{% endif %}<li class="page-item disabled"><span class="page-link">Page {{ page }} of {{ pages }}</span></li>{% if page < pages %}<li class="page-item"><a class="page-link" href="{{ url_for('admin_predictions', page=page + 1) }}">Next</a></li>{% endif %}</ul></nav>{% endif %}
+    {% else %}<div class="empty-inline">No predictions have been saved yet.</div>{% endif %}
+  </div>
+</div></section>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Disease information{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><span class="eyebrow">TOMATO & POTATO</span><h1>Disease and care guide</h1><p>Learn about the six conditions supported by this project’s classifier.</p></div></section>
+<section class="section-pad"><div class="container">
+  {% if selected %}
+    <a class="back-link" href="{{ url_for('disease_information') }}">← All conditions</a>
+    <div class="content-panel disease-detail mt-3">
+      <div class="d-flex flex-wrap justify-content-between gap-2 align-items-start"><div><span class="eyebrow">{{ selected.plant|upper }}</span><h2>{{ selected.disease }}</h2></div><span class="badge rounded-pill {{ 'badge-healthy' if selected.healthy else 'badge-disease' }}">{{ 'Healthy' if selected.healthy else 'Disease' }}</span></div>
+      <p class="lead">{{ selected.description }}</p>
+      <div class="row g-4 mt-2">
+        <div class="col-md-6"><h3>Common symptoms</h3><ul>{% for point in selected.symptoms %}<li>{{ point }}</li>{% endfor %}</ul></div>
+        <div class="col-md-6"><h3>Possible causes</h3><ul>{% for point in selected.causes %}<li>{{ point }}</li>{% endfor %}</ul></div>
+        <div class="col-md-6"><h3>Recommended response</h3><ul>{% for point in selected.treatment %}<li>{{ point }}</li>{% endfor %}</ul></div>
+        <div class="col-md-6"><h3>Prevention</h3><ul>{% for point in selected.prevention %}<li>{{ point }}</li>{% endfor %}</ul></div>
+      </div>
+      <p class="small text-muted mt-3 mb-0">Guidance is general educational information. Follow local agricultural advice and all product labels.</p>
+    </div>
+  {% else %}
+    <div class="row g-3">{% for item in diseases %}<div class="col-sm-6 col-lg-4"><a class="disease-card" href="{{ url_for('disease_information_detail', class_name=item.class_name) }}"><span class="disease-plant">{{ item.plant }} leaf</span><h2>{{ item.disease }}</h2><span class="badge rounded-pill {{ 'badge-healthy' if item.healthy else 'badge-disease' }}">{{ 'Healthy' if item.healthy else 'Disease' }}</span><span class="disease-arrow">→</span></a></div>{% endfor %}</div>
+  {% endif %}
+  <p class="small text-muted mt-4">These pages provide general learning resources, not confirmed diagnosis. A leaf image classifier can make mistakes.</p>
+</div></section>
+{% endblock %}

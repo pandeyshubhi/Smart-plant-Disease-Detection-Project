@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}My dashboard{% endblock %}
+{% block content %}
+<section class="dashboard-section"><div class="container">
+  <div class="reference-user-alert">Welcome back, {{ current_user.name }} (Farmer)</div>
+  <div class="dashboard-heading reference-dashboard-heading"><div><span class="eyebrow">FARMER &amp; GROWER PORTAL</span><h1>Welcome, {{ current_user.name }} 👋</h1><p>Upload a clear image of a plant leaf and our MobileNetV2-based AI model will analyze it.</p></div><a class="btn btn-leaf" href="{{ url_for('upload') }}">Detect Plant Disease</a></div>
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3"><div class="stat-card"><span>👤&nbsp; Total predictions</span><strong>{{ stats.total }}</strong><small>Your saved leaf checks</small></div></div>
+    <div class="col-sm-6 col-lg-3"><div class="stat-card"><span>🌿&nbsp; Healthy results</span><strong>{{ stats.healthy }}</strong><small>Classified as healthy</small></div></div>
+    <div class="col-sm-6 col-lg-3"><div class="stat-card"><span>◆&nbsp; Disease results</span><strong>{{ stats.total - stats.healthy - stats.unsupported }}</strong><small>Classified as diseased</small></div></div>
+    <div class="col-sm-6 col-lg-3"><div class="stat-card"><span>🔎&nbsp; Needs review</span><strong>{{ stats.unsupported }}</strong><small>Unsupported or unclear images</small></div></div>
+  </div>
+  <div class="panel-card"><div class="panel-heading"><div><h2>Recent activity</h2><p>Your latest saved predictions</p></div><a href="{{ url_for('history') }}">View all history →</a></div>
+    {% if recent %}<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Plant</th><th>Result</th><th>Confidence</th><th>Date</th><th></th></tr></thead><tbody>
+      {% for item in recent %}<tr><td>{{ item.plant_name }}</td><td><span class="badge rounded-pill {{ 'badge-healthy' if item.is_healthy else ('badge-uncertain' if item.disease_name in ['Unsupported plant', 'Uncertain result'] else 'badge-disease') }}">{{ item.disease_name }}</span></td><td>{{ '—' if item.disease_name in ['Unsupported plant', 'Uncertain result'] else ('%.1f'|format(item.confidence * 100)) ~ '%' }}</td><td>{{ item.created_at }}</td><td><a class="table-link" href="{{ url_for('prediction_result', prediction_id=item.id) }}">Details</a></td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<div class="empty-state"><span>✦</span><h3>Your history starts here</h3><p>Upload a clear leaf photo to see your first result.</p><a class="btn btn-leaf" href="{{ url_for('upload') }}">Upload an image</a></div>{% endif %}
+  </div>
+</div></section>
+{% endblock %}

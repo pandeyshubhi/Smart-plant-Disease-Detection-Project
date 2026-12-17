@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Plant disease detection{% endblock %}
+{% block content %}
+<section class="reference-hero">
+  <div class="container">
+    <div class="reference-badge"><span>⚗</span> MobileNetV2 Deep Learning &amp; Transfer Learning</div>
+    <h1>Smart Plant <span>Disease Detection</span></h1>
+    <p>Detect plant diseases using AI-powered image analysis with MobileNetV2.<br class="d-none d-md-block"> Upload a leaf photo, receive instant diagnosis, and get actionable treatment recommendations.</p>
+    <div class="hero-actions">
+      {% if current_user and current_user.role == 'user' %}
+        <a class="btn btn-leaf" href="{{ url_for('upload') }}">Detect Plant Disease</a>
+      {% elif current_user and current_user.role == 'admin' %}
+        <a class="btn btn-leaf" href="{{ url_for('admin_dashboard') }}">Open Dashboard</a>
+      {% else %}
+        <a class="btn btn-leaf" href="{{ url_for('register') }}">Get Started Free</a>
+        <a class="btn btn-white" href="{{ url_for('login') }}">Login to Account</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+<section class="how-section">
+  <div class="container">
+    <div class="section-heading text-center"><h2>How It Works</h2><p>A seamless, end-to-end AI workflow engineered for precision agriculture and farmers.</p></div>
+    <div class="row g-4 mt-2">
+      <div class="col-md-6 col-lg-3"><div class="reference-card"><div class="step-badge">1</div><h3>Capture &amp; Upload</h3><p>Farmer uploads a clear photo of the suspected potato or tomato leaf.</p></div></div>
+      <div class="col-md-6 col-lg-3"><div class="reference-card"><div class="step-badge">2</div><h3>AI Preprocessing</h3><p>Image is validated, resized to 224×224, and preprocessed for inference.</p></div></div>
+      <div class="col-md-6 col-lg-3"><div class="reference-card"><div class="step-badge">3</div><h3>Model Inference</h3><p>MobileNetV2 computes six disease probabilities with confidence scoring.</p></div></div>
+      <div class="col-md-6 col-lg-3"><div class="reference-card"><div class="step-badge">4</div><h3>Cure &amp; Prevention</h3><p>Receive immediate diagnosis, symptoms, organic action, and prevention steps.</p></div></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

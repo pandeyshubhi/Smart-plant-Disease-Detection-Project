@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Contact{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container narrow"><span class="eyebrow">GET IN TOUCH</span><h1>We’d love to hear from you.</h1><p>Questions about the project? Send a note using the form below.</p></div></section>
+<section class="section-pad"><div class="container narrow"><div class="content-panel">
+  <form method="post" class="form-stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="name">Name</label><input id="name" name="name" class="form-control" maxlength="100" required value="{{ request.form.get('name', current_user.name if current_user else '') }}">
+    <label for="email">Email</label><input id="email" name="email" type="email" class="form-control" maxlength="254" required value="{{ request.form.get('email', current_user.email if current_user else '') }}">
+    <label for="message">Message</label><textarea id="message" name="message" class="form-control" rows="6" maxlength="4000" required>{{ request.form.get('message', '') }}</textarea>
+    <button type="submit" class="btn btn-leaf align-self-start">Send message</button>
+  </form>
+  <p class="small text-muted mt-3 mb-0">Submissions are stored for the project administrator to review.</p>
+</div></div></section>
+{% endblock %}

@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+{% block title %}Administrator Dashboard{% endblock %}
+{% block content %}
+<section class="dashboard-section"><div class="container">
+  <div class="reference-admin-alert">Administrator session authenticated.</div>
+  <div class="dashboard-heading reference-dashboard-heading">
+    <div><span class="admin-heading-badge">SYSTEM ADMINISTRATION</span><h1>Control Center &amp; Analytics</h1><p>Real-time telemetry, model usage statistics, and user management.</p></div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-leaf" href="{{ url_for('admin_predictions') }}">View All Predictions</a>
+      <a class="btn btn-white" href="{{ url_for('admin_users') }}">Manage Users</a>
+    </div>
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="stat-card admin-stat"><span class="stat-symbol purple">♟</span><strong>{{ stats.users }}</strong><small>Total Users</small></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card admin-stat"><span class="stat-symbol blue">▥</span><strong>{{ stats.predictions }}</strong><small>Total Predictions</small></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card admin-stat"><span class="stat-symbol green">♧</span><strong>{{ stats.healthy }} / {{ stats.diseased }}</strong><small>Healthy / Diseased</small></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card admin-stat"><span class="stat-symbol orange">ϟ</span><strong>{{ today }}</strong><small>Predictions Today</small></div></div>
+  </div>
+
+  <!-- Chart.js Visualizations Row -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-7">
+      <div class="panel-card h-100">
+        <div class="panel-heading">
+          <div>
+            <h2>Disease Distribution Analytics</h2>
+            <p>Frequency of detected conditions across all scans</p>
+          </div>
+        </div>
+        {% if stats.predictions > 0 and disease_rows %}
+          <div style="position: relative; height: 280px; width: 100%;">
+            <canvas id="diseaseBarChart"></canvas>
+          </div>
+        {% else %}
+          <div class="empty-inline py-5 text-center">No prediction analytics recorded yet.</div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="panel-card h-100">
+        <div class="panel-heading">
+          <div>
+            <h2>Plant Health Status</h2>
+            <p>Overall ratio of healthy vs diseased vs other crops</p>
+          </div>
+        </div>
+        {% if stats.predictions > 0 %}
+          <div style="position: relative; height: 280px; width: 100%;">
+            <canvas id="healthDoughnutChart"></canvas>
+          </div>
+        {% else %}
+          <div class="empty-inline py-5 text-center">No prediction records available.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Telemetry and Model Status Row -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-12">
+      <div class="panel-card">
+        <div class="panel-heading">
+          <div>
+            <h2>Model Status &amp; Telemetry</h2>
+            <p>Deep learning transfer architecture runtime</p>
+          </div>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6 col-lg-4">
+            <div class="telemetry-row"><strong>Neural Architecture</strong><span>MobileNetV2 (Transfer Learning)</span></div>
+          </div>
+          <div class="col-md-6 col-lg-4">
+            <div class="telemetry-row"><strong>Input Tensor Dimensions</strong><span>(224, 224, 3) RGB</span></div>
+          </div>
+          <div class="col-md-6 col-lg-4">
+            <div class="telemetry-row"><strong>Model Artifact Status</strong><span class="{{ 'model-ready' if has_model else 'model-awaiting' }}">{{ '✓ Trained Model Available' if has_model else '○ Awaiting Training Data' }}</span></div>
+          </div>
+          <div class="col-md-6 col-lg-4">
+            <div class="telemetry-row"><strong>Database Engine</strong><span>SQLite3 (plant_disease.db)</span></div>
+          </div>
+          <div class="col-md-6 col-lg-4">
+            <div class="telemetry-row"><strong>Supported Output Classes</strong><span>6 Crop Classes + Rejection Class</span></div>
+          </div>
+          <div class="col-md-6 col-lg-4">
+            <div class="telemetry-row"><strong>Retraining Command</strong><span><code>python train.py</code></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Latest Diagnostic Inferences Row -->
+  <div class="panel-card mb-4">
+    <div class="panel-heading">
+      <div>
+        <h2>Latest Diagnostic Inferences</h2>
+        <p>Real-time feed of recent scans across the platform</p>
+      </div>
+      <a href="{{ url_for('admin_predictions') }}">View All Predictions &rarr;</a>
+    </div>
+    {% if recent %}
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>Scan ID</th>
+              <th>Farmer / User</th>
+              <th>Leaf Photo</th>
+              <th>Classified Disease</th>
+              <th>Confidence</th>
+              <th>Timestamp</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in recent %}
+              <tr>
+                <td>#{{ item.id }}</td>
+                <td><strong>{{ item.username }}</strong></td>
+                <td><img class="history-thumb" src="{{ url_for('static', filename=item.image_path) }}" alt="Leaf"></td>
+                <td>{{ item.disease_name }}</td>
+                <td>{% if item.disease_name in ['Unsupported plant', 'Uncertain result'] %}—{% else %}<span class="confidence-pill">{{ "%.2f"|format(item.confidence * 100) }}%</span>{% endif %}</td>
+                <td>{{ item.created_at }}</td>
+                <td><a class="table-link" href="{{ url_for('prediction_result', prediction_id=item.id) }}">Details</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-inline">No predictions have been saved yet.</div>
+    {% endif %}
+  </div>
+
+  <!-- Recent Contact Messages Row -->
+  <div class="panel-card">
+    <div class="panel-heading">
+      <div>
+        <h2>Recent Contact Messages</h2>
+        <p>Inquiries submitted through the contact form</p>
+      </div>
+    </div>
+    {% if messages %}
+      <div class="row g-3">
+        {% for message in messages %}
+          <div class="col-lg-6">
+            <div class="message-card">
+              <div class="d-flex justify-content-between gap-2">
+                <strong>{{ message.name }}</strong>
+                <small>{{ message.created_at }}</small>
+              </div>
+              <a href="mailto:{{ message.email }}">{{ message.email }}</a>
+              <p>{{ message.message }}</p>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-inline">No contact messages yet.</div>
+    {% endif %}
+  </div>
+</div></section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  {% if stats.predictions > 0 and disease_rows %}
+  // Disease Distribution Bar Chart
+  const diseaseCtx = document.getElementById("diseaseBarChart");
+  if (diseaseCtx) {
+    const diseaseLabels = {{ disease_labels|tojson }};
+    const diseaseCounts = {{ disease_counts|tojson }};
+    new Chart(diseaseCtx, {
+      type: "bar",
+      data: {
+        labels: diseaseLabels,
+        datasets: [{
+          label: "Scans",
+          data: diseaseCounts,
+          backgroundColor: [
+            "#22c55e",
+            "#16a34a",
+            "#15803d",
+            "#166534",
+            "#4ade80",
+            "#86efac"
+          ],
+          borderColor: "#166534",
+          borderWidth: 1,
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (context) => ` ${context.parsed.y} detections`
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { stepSize: 1, precision: 0 }
+          },
+          x: {
+            ticks: {
+              maxRotation: 30,
+              minRotation: 15
+            }
+          }
+        }
+      }
+    });
+  }
+  {% endif %}
+
+  {% if stats.predictions > 0 %}
+  // Health vs Diseased Doughnut Chart
+  const healthCtx = document.getElementById("healthDoughnutChart");
+  if (healthCtx) {
+    new Chart(healthCtx, {
+      type: "doughnut",
+      data: {
+        labels: ["Healthy Foliage", "Diseased Foliage", "Unsupported / Uncertain"],
+        datasets: [{
+          data: [{{ stats.healthy }}, {{ stats.diseased }}, {{ stats.unsupported }}],
+          backgroundColor: ["#22c55e", "#ef4444", "#f59e0b"],
+          borderColor: "#ffffff",
+          borderWidth: 2,
+          hoverOffset: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: "bottom",
+            labels: { boxWidth: 14, padding: 16 }
+          }
+        },
+        cutout: "65%"
+      }
+    });
+  }
+  {% endif %}
+});
+</script>
+{% endblock %}

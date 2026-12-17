@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Prediction result{% endblock %}
+{% block content %}
+<section class="result-reference-section">
+  <div class="container result-reference-container">
+    <div class="reference-result-card">
+      <div class="result-title-row">
+        <div>
+          <div class="plant-name-label">{{ 'Image status' if unsupported else 'Plant: ' ~ prediction.plant_name }}</div>
+          <h1>{{ prediction.disease_name if unsupported else prediction.plant_name ~ ' ' ~ prediction.disease_name }}
+          </h1>
+          <p class="diagnosed-date">Diagnosed on: {{ prediction.created_at }} · Scan ID: #{{ prediction.id }}</p>
+        </div>
+        {% if prediction.disease_name == 'Uncertain result' %}
+        <span class="disease-result-badge">ⓘ &nbsp; Uncertain result</span>
+        {% elif unsupported %}
+        <span class="disease-result-badge">ⓘ &nbsp; Unsupported image</span>
+        {% elif prediction.is_healthy %}
+        <span class="healthy-result-badge">✓ &nbsp; Healthy Foliage</span>
+        {% else %}
+        <span class="disease-result-badge">◆ &nbsp; Disease Detected</span>
+        {% endif %}
+      </div>
+      <div class="result-main-grid">
+        <div class="result-leaf-image">
+          <img src="{{ url_for('static', filename=prediction.image_path) }}"
+            alt="Uploaded {{ prediction.plant_name }} leaf">
+        </div>
+        {% if unsupported %}
+        <div class="unsupported-result-status">
+          <strong>Diagnosis not issued</strong>
+          <span>The image was not confidently matched to a supported Tomato or Potato leaf.</span>
+        </div>
+        {% else %}
+        <div class="result-confidence-panel">
+          <div class="confidence-heading"><span>Model Confidence</span><strong>{{ "%.2f"|format(prediction.confidence *
+              100) }}%</strong></div>
+          <div class="progress result-progress" role="progressbar" aria-label="Model confidence"
+            aria-valuenow="{{ (prediction.confidence * 100)|round|int }}" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar" style="width: {{ prediction.confidence * 100 }}%"></div>
+          </div>
+          <div class="top-match-message">
+            <strong>✓ &nbsp; Top model match:</strong>
+            <span>This is the model's highest-scoring class. Confidence is not a guarantee of diagnosis.</span>
+          </div>
+          <p class="confidence-disclaimer">* Disclaimer: This deep learning model is intended for farmer advisory
+            purposes. Always verify severe symptoms with an agricultural expert or extension office.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if unsupported %}
+    <div class="reference-result-card diagnosis-card">
+      <div class="unsupported-result">
+        <h2>{{ 'The image is unclear' if prediction.disease_name == 'Uncertain result' else 'Unrecognized foliage
+          pattern' }}</h2>
+        <p>{{ 'The model could not confidently distinguish a known crop disease from this image. Please upload a clearer
+          photograph.' if prediction.disease_name == 'Uncertain result' else 'The image could not be confidently matched
+          with high similarity to trained plant disease categories. No automated treatment is advised.' }}</p>
+        <p class="mb-0">Please upload a sharp, close-up photo of a plant leaf in natural daylight.</p>
+      </div>
+    </div>
+    {% else %}
+    <div class="reference-result-card diagnosis-card">
+      <div class="diagnosis-section">
+        <h2><span class="section-symbol">▰</span> Disease Overview &amp; Description</h2>
+        <p>{{ info.description }}</p>
+      </div>
+      <div class="diagnosis-section">
+        <h2><span class="section-symbol blue">⌕</span> Identifiable Symptoms</h2>
+        <ul>
+          {% for point in info.symptoms %}
+          <li>{{ point }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="diagnosis-section">
+        <h2><span class="section-symbol red">♥</span> Recommended Treatment &amp; Action Plan</h2>
+        <ul>
+          {% for point in info.treatment %}
+          <li>{{ point }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="diagnosis-section">
+        <h2><span class="section-symbol blue">◆</span> Prevention &amp; Long-Term Management</h2>
+        <ul>
+          {% for point in info.prevention %}
+          <li>{{ point }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="result-actions">
+      <a class="btn btn-leaf" href="{{ url_for('upload') }}">🌿 &nbsp; Analyze Another Image</a>
+      <a class="btn btn-white" href="{{ url_for('history') }}">▱ &nbsp; View Prediction History</a>
+      <a class="btn btn-white" href="{{ url_for('dashboard') }}">▦ &nbsp; Back to Dashboard</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

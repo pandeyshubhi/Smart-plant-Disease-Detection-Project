@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<section class="dashboard-section"><div class="container narrow">
+  <div class="reference-page-heading"><span class="eyebrow">ACCOUNT SETTINGS</span><h1>My Profile</h1><p>Manage your personal account details.</p></div>
+  <div class="content-panel">
+    <form method="post" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="name">Full name</label><input id="name" name="name" class="form-control" maxlength="100" value="{{ profile_user.name }}" required>
+      <label>Email address</label><input class="form-control" value="{{ profile_user.email }}" disabled>
+      <label>Username</label><input class="form-control" value="{{ profile_user.username }}" disabled>
+      <label for="password">New password (optional)</label><input id="password" name="password" type="password" class="form-control" minlength="8" autocomplete="new-password" placeholder="Leave blank to keep the current password">
+      <button type="submit" class="btn btn-leaf align-self-start mt-2">Save Profile</button>
+    </form>
+  </div>
+</div></section>
+{% endblock %}

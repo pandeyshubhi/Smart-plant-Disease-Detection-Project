@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Prediction history{% endblock %}
+{% block content %}
+<section class="dashboard-section"><div class="container">
+  <div class="reference-page-heading"><div><span class="eyebrow">YOUR RECORDS</span><h1>Prediction History</h1><p>Archived plant disease scans and diagnostic records for your account.</p></div></div>
+  <div class="text-end mb-3"><a class="btn btn-leaf" href="{{ url_for('upload') }}">🌿 New Disease Scan</a></div>
+  <div class="panel-card">
+  {% if records %}<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Image</th><th>Plant</th><th>Classification</th><th>Confidence</th><th>Date</th><th>Actions</th></tr></thead><tbody>
+    {% for item in records %}<tr>
+      <td><img class="history-thumb" src="{{ url_for('static', filename=item.image_path) }}" alt="{{ item.plant_name }} leaf"></td>
+      <td>{{ item.plant_name }}</td><td><span class="badge rounded-pill {{ 'badge-healthy' if item.is_healthy else ('badge-uncertain' if item.disease_name in ['Unsupported plant', 'Uncertain result'] else 'badge-disease') }}">{{ item.disease_name }}</span></td>
+      <td>{{ '—' if item.disease_name in ['Unsupported plant', 'Uncertain result'] else ('%.1f'|format(item.confidence * 100)) ~ '%' }}</td><td>{{ item.created_at }}</td>
+      <td><div class="d-flex gap-2 align-items-center"><a class="table-link" href="{{ url_for('prediction_result', prediction_id=item.id) }}">View</a><form method="post" action="{{ url_for('delete_prediction', prediction_id=item.id) }}" data-confirm="Delete this prediction from your history?" class="m-0"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form></div></td>
+    </tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="empty-state"><span style="font-size:3rem;background:transparent;height:auto;width:auto;">🌱</span><h3>No Predictions Recorded</h3><p>You haven't scanned any crops yet. Upload a leaf photo to receive<br class="d-none d-md-block"> real-time disease diagnosis and treatment guidance.</p><a class="btn btn-leaf" href="{{ url_for('upload') }}">Diagnose Your First Leaf</a></div>{% endif %}
+  </div>
+</div></section>
+{% endblock %}
